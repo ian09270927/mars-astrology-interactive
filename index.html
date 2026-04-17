@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>火星星盤互動圖鑑</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="intro" aria-hidden="true">
+      <div class="cube-scene">
+        <div class="glass-cube">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <p>正在展開火星矩陣</p>
+      </div>
+    </div>
+
+    <header class="site-header">
+      <nav class="topbar" aria-label="頁面導覽">
+        <a href="#houses">十二宮</a>
+        <a href="#signs">十二星座</a>
+        <a href="#aspects">行星相位</a>
+      </nav>
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <p class="eyebrow">Mars in Western Astrology</p>
+          <h1 id="page-title">火星星盤互動圖鑑</h1>
+          <p class="lead">把火星的行動力、慾望、衝突、勇氣與生存本能，放進宮位、星座與行星相位裡逐格拆解。</p>
+          <div class="hero-actions">
+            <a class="button primary" href="#explorer">開始探索</a>
+            <a class="button secondary" href="#aspects">看全部相位</a>
+          </div>
+        </div>
+        <figure class="mars-poster">
+          <img src="assets/mars-pop.png" alt="普普藝術風格的火星圖像">
+        </figure>
+      </section>
+    </header>
+
+    <main>
+      <section class="quick-panel" id="explorer">
+        <div>
+          <p class="eyebrow">Interactive Index</p>
+          <h2>搜尋一個火星關鍵字</h2>
+        </div>
+        <label class="search-box">
+          <span>搜尋</span>
+          <input id="searchInput" type="search" placeholder="例：第七宮、牡羊、月亮、四分相">
+        </label>
+      </section>
+
+      <section class="section-block" id="houses">
+        <div class="section-heading">
+          <p class="eyebrow">House Placement</p>
+          <h2>火星進入十二宮</h2>
+          <p>宮位像舞台，說明火星最常在哪個生活領域發力、急躁、競爭或保護自己。</p>
+        </div>
+        <div class="card-grid" id="houseGrid"></div>
+      </section>
+
+      <section class="math-band" aria-labelledby="math-title">
+        <canvas id="mathCanvas" aria-hidden="true"></canvas>
+        <div class="math-copy">
+          <p class="eyebrow">Aspect Geometry</p>
+          <h2 id="math-title">角度會把能量變成公式</h2>
+          <p>相位不是好壞判決，而是兩種心理功能的幾何關係。合相放大，對分相拉扯，四分相製造壓力，三分相流動，六分相給出可練習的機會。</p>
+        </div>
+      </section>
+
+      <section class="section-block" id="signs">
+        <div class="section-heading">
+          <p class="eyebrow">Zodiac Style</p>
+          <h2>火星落在十二星座</h2>
+          <p>星座像語氣，說明火星如何出手、如何生氣、如何追求想要的人事物。</p>
+        </div>
+        <div class="card-grid" id="signGrid"></div>
+      </section>
+
+      <section class="section-block aspect-section" id="aspects">
+        <div class="section-heading">
+          <p class="eyebrow">Planetary Aspects</p>
+          <h2>火星與其它行星的五大相位</h2>
+          <p>選擇行星與相位，快速比較火星如何與太陽、月亮、水星、金星、木星、土星、天王星、海王星、冥王星互動。</p>
+        </div>
+        <div class="filters" aria-label="相位篩選">
+          <label>
+            行星
+            <select id="planetFilter"></select>
+          </label>
+          <label>
+            相位
+            <select id="aspectFilter"></select>
+          </label>
+        </div>
+        <div class="aspect-layout">
+          <aside class="planet-rail" id="planetRail" aria-label="行星列表"></aside>
+          <div class="aspect-grid" id="aspectGrid"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>占星詮釋請當作象徵語言與自我觀察工具，不是命運定論。</p>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
