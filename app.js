@@ -228,8 +228,10 @@ const battleOverlay = document.querySelector("#battleOverlay");
 const battleKicker = document.querySelector("#battleKicker");
 const battleTitle = document.querySelector("#battleTitle");
 const battleText = document.querySelector("#battleText");
+const heroSprite = document.querySelector("#heroSprite");
 const monsterName = document.querySelector("#monsterName");
 const monsterSprite = document.querySelector("#monsterSprite");
+const monsterRole = document.querySelector("#monsterRole");
 const heroFighter = document.querySelector("#heroFighter");
 const monsterFighter = document.querySelector("#monsterFighter");
 const heroHpText = document.querySelector("#heroHpText");
@@ -261,6 +263,24 @@ const lessonExample = document.querySelector("#lessonExample");
 const lessonTips = document.querySelector("#lessonTips");
 
 const PIXEL_PATTERNS = {
+  hero: [
+    "0000011111000000",
+    "0000122222100000",
+    "0001233333210000",
+    "0001234433210000",
+    "0000122222100000",
+    "0000135531000000",
+    "0001256655210000",
+    "0001266666210000",
+    "0012566666521000",
+    "0012566666521110",
+    "0001256675217771",
+    "0000125572100771",
+    "0000015511000771",
+    "0000010011007700",
+    "0000100000107000",
+    "0000000000000000"
+  ],
   slime: [
     "0001111111000000",
     "0011222222100000",
@@ -374,6 +394,17 @@ const MONSTER_COLORS = [
   ["transparent", "#5b2038", "#ff7f7f", "#ff3b5c", "#fff2a8"],
   ["transparent", "#231f4a", "#9ad8ff", "#ff88ff", "#ffffff"],
   ["transparent", "#28111f", "#ff715a", "#6f1f9e", "#ffe98d"]
+];
+
+const HERO_COLORS = [
+  "transparent",
+  "#2c2347",
+  "#f9d6b7",
+  "#171717",
+  "#ffffff",
+  "#f5c84c",
+  "#5e88ff",
+  "#ff694b"
 ];
 
 let audioContext;
@@ -492,6 +523,30 @@ function getMonsterType(level, finalClear) {
   return "slime";
 }
 
+function buildHeroSvg() {
+  const pixels = [];
+  PIXEL_PATTERNS.hero.forEach((row, y) => {
+    row.split("").forEach((cell, x) => {
+      const paletteIndex = Number(cell);
+      if (!paletteIndex) return;
+      pixels.push(`<rect x="${x}" y="${y}" width="1" height="1" fill="${HERO_COLORS[paletteIndex]}"/>`);
+    });
+  });
+
+  return `
+    <svg viewBox="-2 -2 20 20" role="img" aria-label="pixel hero" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="hero-glow" x="-60%" y="-60%" width="220%" height="220%">
+          <feDropShadow dx="0" dy="0.5" stdDeviation="0.75" flood-color="#ffe46b" flood-opacity="0.65"/>
+        </filter>
+      </defs>
+      <rect x="-2" y="-2" width="20" height="20" rx="3" fill="rgba(255,255,255,0.03)"/>
+      <circle cx="8" cy="8" r="8" fill="#ffe46b" opacity="0.14"/>
+      <g filter="url(#hero-glow)">${pixels.join("")}</g>
+    </svg>
+  `;
+}
+
 function buildMonsterSvg(level, finalClear) {
   const type = getMonsterType(level, finalClear);
   const pattern = PIXEL_PATTERNS[type];
@@ -523,6 +578,10 @@ function buildMonsterSvg(level, finalClear) {
 
 function renderMonsterSprite(level, finalClear) {
   monsterSprite.innerHTML = buildMonsterSvg(level, finalClear);
+}
+
+function renderHeroSprite() {
+  heroSprite.innerHTML = buildHeroSvg();
 }
 
 function playThemeTransition(level, finalClear) {
@@ -599,6 +658,7 @@ function renderBattleUI() {
   heroMpBar.style.width = `${Math.max(0, (hero.mp / hero.maxMp) * 100)}%`;
   monsterHpBar.style.width = `${Math.max(0, (monster.hp / monster.maxHp) * 100)}%`;
   monsterName.textContent = monster.name;
+  monsterRole.textContent = over ? "被擊倒的魔物" : phase === "enemy" ? "正在反擊的魔物" : "守關怪物";
   battlePhase.textContent = over ? "戰鬥結束" : phase === "player" ? "你的回合" : "敵人回合";
   battleLog.innerHTML = logs.map((entry) => `<div class="battle-line ${entry.side}">${entry.text}</div>`).join("");
   battleLog.scrollTop = battleLog.scrollHeight;
@@ -1197,6 +1257,7 @@ function init() {
   renderPlanetScreen();
   goHome();
   updateSoundButton();
+  renderHeroSprite();
   renderMonsterSprite(1, false);
   initEvents();
   initStreamCanvas();
