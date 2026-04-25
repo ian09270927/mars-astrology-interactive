@@ -627,22 +627,37 @@ h3 {
   z-index: 1;
 }
 
+.intro-copy {
+  position: absolute;
+  top: 28px;
+  right: 28px;
+  width: min(480px, calc(100% - 56px));
+  padding: 20px 22px;
+}
+
 .intro-copy h1 {
-  font-size: clamp(3rem, 7vw, 5.4rem);
-  margin-bottom: 16px;
+  font-size: clamp(2.2rem, 4.8vw, 3.8rem);
+  margin-bottom: 10px;
 }
 
 .intro-copy p {
-  max-width: 46ch;
-  line-height: 1.9;
+  max-width: 26ch;
+  margin-bottom: 0;
+  line-height: 1.65;
   color: var(--muted);
+  font-size: 0.98rem;
 }
 
 .intro-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
-  margin-top: 20px;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.intro-copy .action-button {
+  min-height: 44px;
+  padding: 9px 14px;
 }
 
 .battle-overlay,
@@ -1482,6 +1497,18 @@ body[data-theme="theme-20"] .aspect-toolbar select {
   .battle-card,
   .lesson-sheet {
     padding: 22px;
+  }
+
+  .intro-copy {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: min(100%, 640px);
+    padding: 22px;
+  }
+
+  .intro-copy p {
+    max-width: 100%;
   }
 
   .floating-island {
