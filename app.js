@@ -175,6 +175,15 @@ const MONSTERS = [
   "最終魔王 星冕深淵龍"
 ];
 
+const SPELLBOOK = [
+  { id: "spark", name: "星火術", unlock: 2, mp: 4, power: 18, description: "把星火凝聚成直線光束，快速轟擊敵人。" },
+  { id: "frost", name: "霜鏡術", unlock: 4, mp: 6, power: 24, description: "凍結空氣生成冰晶鏡面，造成更高傷害。" },
+  { id: "nova", name: "流光新星", unlock: 7, mp: 9, power: 32, description: "釋放旋轉星環，把敵人包進爆裂光圈。" },
+  { id: "meteor", name: "彗星墜擊", unlock: 11, mp: 12, power: 42, description: "從高空召喚彗星碎片，落下連段爆擊。" },
+  { id: "nebula", name: "星雲審判", unlock: 15, mp: 16, power: 54, description: "召喚星雲渦流，把怪物壓進深空能量中。" },
+  { id: "cosmos", name: "宇宙終焰", unlock: 20, mp: 22, power: 70, description: "終局級禁咒，將全部星光壓縮後一次釋放。" }
+];
+
 const STORAGE_KEY = "astro-rpg-academy-progress";
 const LESSONS_PER_PLANET = 12 + 12 + 45;
 const TOTAL_LESSONS = PLANETS.length * LESSONS_PER_PLANET;
@@ -188,7 +197,8 @@ const state = {
   seen: loadProgress(),
   lastLevel: 1,
   soundEnabled: true,
-  audioReady: false
+  audioReady: false,
+  battle: null
 };
 
 const homeScreen = document.querySelector("#homeScreen");
@@ -212,6 +222,7 @@ const themeLabel = document.querySelector("#themeLabel");
 const knowledgeCount = document.querySelector("#knowledgeCount");
 const planetMastery = document.querySelector("#planetMastery");
 const xpFill = document.querySelector("#xpFill");
+const topHud = document.querySelector(".top-hud");
 const introOverlay = document.querySelector("#introOverlay");
 const battleOverlay = document.querySelector("#battleOverlay");
 const battleKicker = document.querySelector("#battleKicker");
@@ -219,9 +230,27 @@ const battleTitle = document.querySelector("#battleTitle");
 const battleText = document.querySelector("#battleText");
 const monsterName = document.querySelector("#monsterName");
 const monsterSprite = document.querySelector("#monsterSprite");
+const heroFighter = document.querySelector("#heroFighter");
+const monsterFighter = document.querySelector("#monsterFighter");
+const heroHpText = document.querySelector("#heroHpText");
+const heroMpText = document.querySelector("#heroMpText");
+const monsterHpText = document.querySelector("#monsterHpText");
+const heroHpBar = document.querySelector("#heroHpBar");
+const heroMpBar = document.querySelector("#heroMpBar");
+const monsterHpBar = document.querySelector("#monsterHpBar");
+const battlePhase = document.querySelector("#battlePhase");
+const battleLog = document.querySelector("#battleLog");
+const attackButton = document.querySelector("#attackButton");
+const toggleMagicButton = document.querySelector("#toggleMagicButton");
+const spellMenu = document.querySelector("#spellMenu");
+const battleReward = document.querySelector("#battleReward");
+const slashEffect = document.querySelector("#slashEffect");
+const spellEffect = document.querySelector("#spellEffect");
 const themeTransition = document.querySelector("#themeTransition");
 const transitionKicker = document.querySelector("#transitionKicker");
 const transitionTitle = document.querySelector("#transitionTitle");
+const collapseHudButton = document.querySelector("#collapseHudButton");
+const expandHudButton = document.querySelector("#expandHudButton");
 const soundToggleButton = document.querySelector("#soundToggleButton");
 const lessonModal = document.querySelector("#lessonModal");
 const lessonBadge = document.querySelector("#lessonBadge");
@@ -508,6 +537,212 @@ function playThemeTransition(level, finalClear) {
   }, 1100);
 }
 
+function getUnlockedSpells(level) {
+  return SPELLBOOK.filter((spell) => level >= spell.unlock);
+}
+
+function buildBattle(level, finalClear) {
+  const hero = {
+    maxHp: 64 + level * 10,
+    hp: 64 + level * 10,
+    maxMp: 14 + level * 5,
+    mp: 14 + level * 5
+  };
+
+  const monster = {
+    name: MONSTERS[level - 1],
+    maxHp: finalClear ? 180 : 42 + level * 14,
+    hp: finalClear ? 180 : 42 + level * 14,
+    power: finalClear ? 24 : 8 + level * 2
+  };
+
+  const unlockedSpell = SPELLBOOK.find((spell) => spell.unlock === level) || null;
+
+  return {
+    level,
+    finalClear,
+    hero,
+    monster,
+    spells: getUnlockedSpells(level),
+    unlockedSpell,
+    logs: [
+      { side: "system", text: finalClear ? "魔王現身，最終決戰開始。" : `${monster.name} 擋在升級之路前方。` },
+      { side: "system", text: "請選擇指令：武器攻擊或消耗 MP 發動魔法。" }
+    ],
+    phase: "player",
+    over: false,
+    rewardText: ""
+  };
+}
+
+function addBattleLog(side, text) {
+  if (!state.battle) return;
+  state.battle.logs.push({ side, text });
+  renderBattleUI();
+}
+
+function setBattleActionState(disabled) {
+  attackButton.disabled = disabled;
+  toggleMagicButton.disabled = disabled;
+  spellMenu.querySelectorAll("button").forEach((button) => {
+    button.disabled = disabled || button.dataset.disabled === "true";
+  });
+}
+
+function renderBattleUI() {
+  if (!state.battle) return;
+  const { hero, monster, spells, logs, phase, over, rewardText } = state.battle;
+  heroHpText.textContent = `${hero.hp} / ${hero.maxHp}`;
+  heroMpText.textContent = `${hero.mp} / ${hero.maxMp}`;
+  monsterHpText.textContent = `${monster.hp} / ${monster.maxHp}`;
+  heroHpBar.style.width = `${Math.max(0, (hero.hp / hero.maxHp) * 100)}%`;
+  heroMpBar.style.width = `${Math.max(0, (hero.mp / hero.maxMp) * 100)}%`;
+  monsterHpBar.style.width = `${Math.max(0, (monster.hp / monster.maxHp) * 100)}%`;
+  monsterName.textContent = monster.name;
+  battlePhase.textContent = over ? "戰鬥結束" : phase === "player" ? "你的回合" : "敵人回合";
+  battleLog.innerHTML = logs.map((entry) => `<div class="battle-line ${entry.side}">${entry.text}</div>`).join("");
+  battleLog.scrollTop = battleLog.scrollHeight;
+  spellMenu.innerHTML = spells.map((spell) => {
+    const canCast = hero.mp >= spell.mp && !over;
+    return `
+      <button class="spell-button" type="button" data-spell="${spell.id}" data-disabled="${canCast ? "false" : "true"}" ${canCast ? "" : "disabled"}>
+        <strong>${spell.name} ・ MP ${spell.mp}</strong>
+        <span>${spell.description}</span>
+      </button>
+    `;
+  }).join("");
+  battleReward.classList.toggle("hidden", !rewardText);
+  battleReward.innerHTML = rewardText;
+  battleText.textContent = over
+    ? state.battle.finalClear
+      ? "魔王戰勝利。你已經把整個星盤學院徹底破關。"
+      : `升級戰勝利。Lv.${state.battle.level} 的世界與戰技已正式解鎖。`
+    : "選擇你的行動，讓勇者把這次升級真正打下來。";
+  closeBattleButton.classList.toggle("hidden", !over);
+  setBattleActionState(over || phase !== "player");
+}
+
+function resetBattleEffects() {
+  heroFighter.classList.remove("attack", "cast", "hit");
+  monsterFighter.classList.remove("attack", "cast", "hit");
+  document.querySelector(".battle-effects").classList.remove("slash-active", "spell-active");
+}
+
+function animateBattleAction(type) {
+  resetBattleEffects();
+  if (type === "attack") {
+    heroFighter.classList.add("attack");
+    monsterFighter.classList.add("hit");
+    document.querySelector(".battle-effects").classList.add("slash-active");
+  } else if (type === "magic") {
+    heroFighter.classList.add("cast");
+    monsterFighter.classList.add("hit");
+    document.querySelector(".battle-effects").classList.add("spell-active");
+  } else if (type === "enemy") {
+    monsterFighter.classList.add("attack");
+    heroFighter.classList.add("hit");
+  }
+
+  window.setTimeout(resetBattleEffects, 520);
+}
+
+function playActionSound(type) {
+  if (!ensureAudioReady()) return;
+  const now = audioContext.currentTime + 0.02;
+  if (type === "attack") {
+    playTone(196, now, 0.08, "square", 0.05);
+    playTone(110, now + 0.04, 0.12, "sawtooth", 0.04);
+  } else if (type === "magic") {
+    [523.25, 659.25, 783.99].forEach((freq, index) => {
+      playTone(freq, now + index * 0.05, 0.16, "triangle", 0.05);
+    });
+  } else if (type === "enemy") {
+    playTone(146.83, now, 0.12, "square", 0.05);
+  } else if (type === "win") {
+    [523.25, 659.25, 783.99, 987.77].forEach((freq, index) => {
+      playTone(freq, now + index * 0.06, 0.18, "triangle", 0.06);
+    });
+  }
+}
+
+function finishBattle() {
+  const { unlockedSpell, finalClear } = state.battle;
+  state.battle.over = true;
+  state.battle.phase = "done";
+  if (unlockedSpell) {
+    state.battle.rewardText = `<strong>新魔法習得：</strong>${unlockedSpell.name} 解鎖。之後的升級戰你可以消耗 MP 使用它。`;
+    addBattleLog("system", `勇者學會了新魔法「${unlockedSpell.name}」。`);
+  } else if (finalClear) {
+    state.battle.rewardText = "<strong>最終獎勵：</strong>你已完成十行星、十二宮、十二星座與全部主要相位的 RPG 學習旅程。";
+  } else {
+    state.battle.rewardText = "<strong>戰利品：</strong>主題世界切換成功，勇者的戰鬥經驗也一併提升。";
+  }
+  playActionSound("win");
+  renderBattleUI();
+}
+
+function enemyTurn() {
+  if (!state.battle || state.battle.over) return;
+  state.battle.phase = "enemy";
+  renderBattleUI();
+
+  window.setTimeout(() => {
+    if (!state.battle || state.battle.over) return;
+    animateBattleAction("enemy");
+    playActionSound("enemy");
+    const damage = Math.min(state.battle.monster.power + Math.floor(state.battle.level * 1.2), state.battle.hero.hp - 1);
+    if (damage > 0) {
+      state.battle.hero.hp -= damage;
+      addBattleLog("enemy", `${state.battle.monster.name} 反擊，勇者受到 ${damage} 點傷害。`);
+    } else {
+      addBattleLog("system", "升級之光守住了最後一絲生命，勇者沒有倒下。");
+    }
+    state.battle.phase = "player";
+    renderBattleUI();
+  }, 720);
+}
+
+function performAttack() {
+  if (!state.battle || state.battle.over || state.battle.phase !== "player") return;
+  state.battle.phase = "animating";
+  renderBattleUI();
+  animateBattleAction("attack");
+  playActionSound("attack");
+  const damage = 12 + state.battle.level * 3 + Math.floor((state.battle.level % 4) * 2);
+  window.setTimeout(() => {
+    if (!state.battle) return;
+    state.battle.monster.hp = Math.max(0, state.battle.monster.hp - damage);
+    addBattleLog("hero", `勇者揮出武器攻擊，對 ${state.battle.monster.name} 造成 ${damage} 點傷害。`);
+    if (state.battle.monster.hp <= 0) {
+      finishBattle();
+      return;
+    }
+    enemyTurn();
+  }, 420);
+}
+
+function castSpell(spellId) {
+  if (!state.battle || state.battle.over || state.battle.phase !== "player") return;
+  const spell = state.battle.spells.find((item) => item.id === spellId);
+  if (!spell || state.battle.hero.mp < spell.mp) return;
+  state.battle.phase = "animating";
+  state.battle.hero.mp -= spell.mp;
+  renderBattleUI();
+  animateBattleAction("magic");
+  playActionSound("magic");
+  const damage = spell.power + state.battle.level * 2;
+  window.setTimeout(() => {
+    if (!state.battle) return;
+    state.battle.monster.hp = Math.max(0, state.battle.monster.hp - damage);
+    addBattleLog("hero", `勇者詠唱「${spell.name}」，消耗 ${spell.mp} MP，造成 ${damage} 點魔法傷害。`);
+    if (state.battle.monster.hp <= 0) {
+      finishBattle();
+      return;
+    }
+    enemyTurn();
+  }, 520);
+}
+
 function buildHouseLesson(planet, house, index) {
   const key = `${planet.id}|house|${index}`;
   const title = `${planet.name}落${house[0]}`;
@@ -765,15 +1000,15 @@ function showLesson(key) {
 function showBattle(level) {
   clearTimeout(battleTimer);
   const finalClear = level === 20 && state.seen.length >= TOTAL_LESSONS;
+  state.battle = buildBattle(level, finalClear);
   renderMonsterSprite(level, finalClear);
   playThemeTransition(level, finalClear);
   playBattleSound(level, finalClear);
   battleKicker.textContent = finalClear ? "Final Clear" : `Level ${level} Up`;
-  battleTitle.textContent = finalClear ? "勇者打倒魔王，星盤全破關" : "勇者打倒守關怪物";
-  battleText.textContent = finalClear
-    ? "你已經把十顆行星、十二宮、十二星座與全部相位知識完全學會。恭喜通關星盤勇者學院。"
-    : `你升到 Lv.${level}，擊倒了「${MONSTERS[level - 1]}」，並切換到新主題「${THEMES[level - 1]}」。`;
-  monsterName.textContent = MONSTERS[level - 1];
+  battleTitle.textContent = finalClear ? "勇者挑戰最終魔王" : "勇者遭遇升級守關怪物";
+  monsterName.textContent = state.battle.monster.name;
+  spellMenu.classList.add("hidden");
+  renderBattleUI();
   battleTimer = window.setTimeout(() => {
     battleOverlay.classList.remove("hidden");
   }, 460);
@@ -807,12 +1042,28 @@ function closeIntro() {
   ensureAudioReady();
 }
 
+function collapseHud() {
+  topHud.classList.add("hidden-hud");
+  expandHudButton.classList.remove("hidden");
+}
+
+function expandHud() {
+  topHud.classList.remove("hidden-hud");
+  expandHudButton.classList.add("hidden");
+}
+
 function initEvents() {
   document.querySelector("#enterAppButton").addEventListener("click", closeIntro);
   document.querySelector("#skipIntroButton").addEventListener("click", closeIntro);
   document.querySelector("#replayIntroButton").addEventListener("click", openIntro);
   document.querySelector("#backHomeButton").addEventListener("click", goHome);
-  document.querySelector("#closeBattleButton").addEventListener("click", () => battleOverlay.classList.add("hidden"));
+  collapseHudButton.addEventListener("click", collapseHud);
+  expandHudButton.addEventListener("click", expandHud);
+  document.querySelector("#closeBattleButton").addEventListener("click", () => {
+    battleOverlay.classList.add("hidden");
+    spellMenu.classList.add("hidden");
+    state.battle = null;
+  });
   document.querySelector("#closeLessonButton").addEventListener("click", closeLesson);
   soundToggleButton.addEventListener("click", () => {
     state.soundEnabled = !state.soundEnabled;
@@ -824,6 +1075,14 @@ function initEvents() {
   });
 
   document.addEventListener("pointerdown", ensureAudioReady, { once: true });
+  attackButton.addEventListener("click", performAttack);
+  toggleMagicButton.addEventListener("click", () => {
+    spellMenu.classList.toggle("hidden");
+  });
+  spellMenu.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-spell]");
+    if (button) castSpell(button.dataset.spell);
+  });
 
   planetGrid.addEventListener("click", (event) => {
     const button = event.target.closest("[data-planet]");
@@ -861,7 +1120,10 @@ function initEvents() {
   });
 
   battleOverlay.addEventListener("click", (event) => {
-    if (event.target === battleOverlay) battleOverlay.classList.add("hidden");
+    if (event.target === battleOverlay && state.battle?.over) {
+      battleOverlay.classList.add("hidden");
+      state.battle = null;
+    }
   });
 }
 

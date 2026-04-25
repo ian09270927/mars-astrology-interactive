@@ -50,21 +50,68 @@
       <div class="battle-card panel">
         <p class="kicker" id="battleKicker">Level Up</p>
         <h2 id="battleTitle">勇者打倒守關怪物</h2>
+        <div class="battle-status">
+          <article class="status-panel hero-status">
+            <p class="status-name">勇者</p>
+            <div class="status-row">
+              <span>HP</span>
+              <strong id="heroHpText">60 / 60</strong>
+            </div>
+            <div class="battle-bar">
+              <span class="battle-bar-fill hp-fill" id="heroHpBar"></span>
+            </div>
+            <div class="status-row">
+              <span>MP</span>
+              <strong id="heroMpText">18 / 18</strong>
+            </div>
+            <div class="battle-bar">
+              <span class="battle-bar-fill mp-fill" id="heroMpBar"></span>
+            </div>
+          </article>
+          <article class="status-panel enemy-status">
+            <p class="status-name" id="enemyStatusName">霓虹史萊姆王</p>
+            <div class="status-row">
+              <span>HP</span>
+              <strong id="monsterHpText">52 / 52</strong>
+            </div>
+            <div class="battle-bar">
+              <span class="battle-bar-fill enemy-fill" id="monsterHpBar"></span>
+            </div>
+            <p class="enemy-phase" id="battlePhase">遭遇戰開始</p>
+          </article>
+        </div>
         <div class="battle-scene">
-          <div class="fighter hero">
+          <div class="fighter hero" id="heroFighter">
             <span class="sprite">⚔</span>
             <strong>勇者</strong>
           </div>
           <div class="vs-mark">VS</div>
-          <div class="fighter monster">
+          <div class="fighter monster" id="monsterFighter">
             <div class="sprite pixel-monster-frame" id="monsterSprite" aria-hidden="true"></div>
             <strong id="monsterName">霓虹史萊姆王</strong>
           </div>
         </div>
-        <p id="battleText">
-          你已升級，新的主題世界已解鎖。
-        </p>
-        <button class="action-button primary" id="closeBattleButton" type="button">繼續冒險</button>
+        <div class="battle-effects" aria-hidden="true">
+          <span class="slash-effect" id="slashEffect"></span>
+          <span class="spell-effect" id="spellEffect"></span>
+        </div>
+        <div class="battle-console">
+          <div class="battle-log panel">
+            <p class="battle-log-title">戰鬥紀錄</p>
+            <div class="battle-log-scroll" id="battleLog"></div>
+          </div>
+          <div class="battle-command panel">
+            <p class="battle-log-title">指令選單</p>
+            <div class="battle-action-row">
+              <button class="action-button primary battle-action" id="attackButton" type="button">武器攻擊</button>
+              <button class="action-button secondary battle-action" id="toggleMagicButton" type="button">使用魔法</button>
+            </div>
+            <div class="spell-menu hidden" id="spellMenu"></div>
+            <p class="battleText" id="battleText">你已升級，新的主題世界已解鎖。</p>
+            <div class="battle-reward hidden" id="battleReward"></div>
+            <button class="action-button primary hidden" id="closeBattleButton" type="button">戰鬥結束，繼續冒險</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -119,10 +166,13 @@
         </div>
       </div>
       <div class="hud-actions">
+        <button class="action-button secondary replay-button" id="collapseHudButton" type="button">關閉 HUD</button>
         <button class="action-button secondary replay-button" id="soundToggleButton" type="button">音效開啟</button>
         <button class="action-button secondary replay-button" id="replayIntroButton" type="button">重播開場</button>
       </div>
     </header>
+
+    <button class="action-button primary hud-reopen hidden" id="expandHudButton" type="button">展開 HUD</button>
 
     <main class="app-shell">
       <section class="screen active" id="homeScreen">

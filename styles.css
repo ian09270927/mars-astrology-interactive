@@ -103,11 +103,24 @@ h3 {
   padding: 18px;
 }
 
+.top-hud.hidden-hud {
+  transform: translateY(calc(-100% - 18px));
+  opacity: 0;
+  pointer-events: none;
+}
+
 .hud-actions {
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
   justify-content: flex-end;
+}
+
+.hud-reopen {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 21;
 }
 
 .brand-block,
@@ -609,7 +622,7 @@ h3 {
 .intro-copy,
 .battle-card,
 .lesson-sheet {
-  width: min(760px, 100%);
+  width: min(980px, 100%);
   padding: 28px;
   z-index: 1;
 }
@@ -645,15 +658,83 @@ h3 {
 
 .battle-card h2 {
   font-size: clamp(2rem, 5vw, 4rem);
+  margin-bottom: 12px;
+}
+
+.battle-status {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
   margin-bottom: 18px;
 }
 
+.status-panel,
+.battle-log,
+.battle-command {
+  padding: 16px 18px;
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.76);
+  text-align: left;
+}
+
+.status-name,
+.battle-log-title {
+  margin-bottom: 12px;
+  font-family: "Bungee", "Noto Sans TC", sans-serif;
+  font-size: 0.95rem;
+}
+
+.status-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 900;
+  font-size: 0.95rem;
+}
+
+.battle-bar {
+  position: relative;
+  height: 14px;
+  margin: 8px 0 12px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.battle-bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  transition: width 0.28s ease;
+}
+
+.hp-fill {
+  background: linear-gradient(90deg, #ff7657, #ff4141);
+}
+
+.mp-fill {
+  background: linear-gradient(90deg, #6f9dff, #40ddff);
+}
+
+.enemy-fill {
+  background: linear-gradient(90deg, #f05fd4, #8f5cff);
+}
+
+.enemy-phase {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-weight: 700;
+}
+
 .battle-scene {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   gap: 16px;
   align-items: center;
-  margin: 22px 0;
+  margin: 18px 0;
 }
 
 .fighter {
@@ -674,6 +755,18 @@ h3 {
   animation: monsterIdle 1.2s steps(3) infinite;
 }
 
+.fighter.attack {
+  animation: fighterAttack 0.45s ease;
+}
+
+.fighter.cast {
+  animation: fighterCast 0.52s ease;
+}
+
+.fighter.hit {
+  animation: fighterHit 0.42s steps(2);
+}
+
 .hero .sprite {
   background: linear-gradient(135deg, #ffe44d, #ffa84d);
 }
@@ -686,6 +779,141 @@ h3 {
   font-family: "Bungee", sans-serif;
   font-size: 2rem;
   animation: flashPulse 0.8s ease-in-out infinite;
+}
+
+.battle-effects {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.slash-effect,
+.spell-effect {
+  position: absolute;
+  opacity: 0;
+}
+
+.slash-effect {
+  top: 43%;
+  right: 23%;
+  width: 130px;
+  height: 14px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #fff, #ffe44d, transparent);
+  transform: rotate(-22deg) scaleX(0.2);
+}
+
+.spell-effect {
+  top: 28%;
+  right: 18%;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.92) 0 16%, rgba(95, 242, 255, 0.76) 18% 38%, rgba(111, 92, 255, 0.34) 42% 64%, transparent 68%);
+  transform: scale(0.3);
+}
+
+.battle-effects.slash-active .slash-effect {
+  animation: slashBurst 0.45s ease;
+}
+
+.battle-effects.spell-active .spell-effect {
+  animation: spellBurst 0.72s ease;
+}
+
+.battle-console {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.battle-log-scroll {
+  display: grid;
+  gap: 10px;
+  max-height: 220px;
+  overflow: auto;
+  padding-right: 4px;
+}
+
+.battle-line {
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.75);
+  line-height: 1.65;
+  font-size: 0.95rem;
+}
+
+.battle-line.system {
+  background: rgba(255, 244, 176, 0.9);
+}
+
+.battle-line.hero {
+  background: rgba(206, 241, 255, 0.88);
+}
+
+.battle-line.enemy {
+  background: rgba(255, 220, 242, 0.88);
+}
+
+.battle-action-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.battle-action[disabled],
+.spell-button[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: 4px 4px 0 var(--line) !important;
+}
+
+.spell-menu {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.spell-button {
+  min-height: 58px;
+  padding: 10px 12px;
+  border: 3px solid var(--line);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 5px 5px 0 var(--line);
+  text-align: left;
+  cursor: pointer;
+}
+
+.spell-button strong,
+.spell-button span {
+  display: block;
+}
+
+.spell-button span {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.battleText {
+  margin: 14px 0 0;
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+.battle-reward {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 2px dashed var(--line);
+  border-radius: 18px;
+  background: rgba(255, 244, 176, 0.78);
+  line-height: 1.7;
+  font-weight: 700;
 }
 
 .theme-transition {
@@ -1064,6 +1292,49 @@ body[data-theme="theme-20"] .aspect-toolbar select {
   }
 }
 
+@keyframes fighterAttack {
+  0% {
+    transform: translateX(0);
+  }
+  45% {
+    transform: translateX(22px) translateY(-6px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes fighterCast {
+  0% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.06);
+    filter: brightness(1.35);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes fighterHit {
+  0%,
+  100% {
+    transform: translateX(0);
+    filter: saturate(1);
+  }
+  25% {
+    transform: translateX(10px);
+    filter: saturate(2.4);
+  }
+  50% {
+    transform: translateX(-10px);
+    filter: saturate(0.5);
+  }
+}
+
 @keyframes flashPulse {
   0%,
   100% {
@@ -1073,6 +1344,34 @@ body[data-theme="theme-20"] .aspect-toolbar select {
   50% {
     transform: scale(1.12);
     opacity: 0.7;
+  }
+}
+
+@keyframes slashBurst {
+  0% {
+    opacity: 0;
+    transform: rotate(-22deg) scaleX(0.2);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-22deg) scaleX(1.2);
+  }
+}
+
+@keyframes spellBurst {
+  0% {
+    opacity: 0;
+    transform: scale(0.24);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
   }
 }
 
@@ -1159,6 +1458,12 @@ body[data-theme="theme-20"] .aspect-toolbar select {
   }
 
   .hero-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .battle-status,
+  .battle-console,
+  .battle-action-row {
     grid-template-columns: 1fr;
   }
 
