@@ -3,109 +3,230 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>火星星盤互動圖鑑</title>
+    <title>星盤勇者學院</title>
+    <meta
+      name="description"
+      content="以 RPG 遊戲化方式學習西洋占星的十行星、十二宮、十二星座與五大相位。"
+    >
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
+      rel="stylesheet"
+    >
     <link rel="stylesheet" href="styles.css">
   </head>
-  <body>
-    <div class="intro" aria-hidden="true">
-      <div class="cube-scene">
-        <div class="glass-cube">
-          <span></span><span></span><span></span><span></span><span></span><span></span>
+  <body data-theme="theme-1">
+    <div class="intro-overlay" id="introOverlay" aria-live="polite">
+      <div class="sky-stage">
+        <div class="floating-island island-a">
+          <span class="island-core"></span>
+          <span class="orb orb-a"></span>
         </div>
-        <p>正在展開火星矩陣</p>
+        <div class="floating-island island-b">
+          <span class="island-core"></span>
+          <span class="orb orb-b"></span>
+        </div>
+        <div class="floating-island island-c">
+          <span class="island-core"></span>
+          <span class="orb orb-c"></span>
+        </div>
+      </div>
+      <div class="intro-copy panel">
+        <p class="kicker">Floating Island Opening</p>
+        <h1>星盤勇者學院</h1>
+        <p>
+          這是一款把西洋星盤知識做成 RPG 闖關的互動式學習網頁。從主畫面的十顆行星出發，
+          逐步學會十二宮、十二星座與全部主要相位，升滿 20 級後打倒魔王破關。
+        </p>
+        <div class="intro-actions">
+          <button class="action-button primary" id="enterAppButton" type="button">進入冒險</button>
+          <button class="action-button secondary" id="skipIntroButton" type="button">跳過動畫</button>
+        </div>
       </div>
     </div>
 
-    <header class="site-header">
-      <nav class="topbar" aria-label="頁面導覽">
-        <a href="#houses">十二宮</a>
-        <a href="#signs">十二星座</a>
-        <a href="#aspects">行星相位</a>
-      </nav>
-      <section class="hero" aria-labelledby="page-title">
-        <div class="hero-copy">
-          <p class="eyebrow">Mars in Western Astrology</p>
-          <h1 id="page-title">火星星盤互動圖鑑</h1>
-          <p class="lead">把火星的行動力、慾望、衝突、勇氣與生存本能，放進宮位、星座與行星相位裡逐格拆解。</p>
-          <div class="hero-actions">
-            <a class="button primary" href="#explorer">開始探索</a>
-            <a class="button secondary" href="#aspects">看全部相位</a>
+    <div class="battle-overlay hidden" id="battleOverlay" aria-live="assertive">
+      <div class="battle-card panel">
+        <p class="kicker" id="battleKicker">Level Up</p>
+        <h2 id="battleTitle">勇者打倒守關怪物</h2>
+        <div class="battle-scene">
+          <div class="fighter hero">
+            <span class="sprite">⚔</span>
+            <strong>勇者</strong>
+          </div>
+          <div class="vs-mark">VS</div>
+          <div class="fighter monster">
+            <div class="sprite pixel-monster-frame" id="monsterSprite" aria-hidden="true"></div>
+            <strong id="monsterName">霓虹史萊姆王</strong>
           </div>
         </div>
-        <figure class="mars-poster">
-          <img src="assets/mars-pop.png" alt="普普藝術風格的火星圖像">
-        </figure>
-      </section>
+        <p id="battleText">
+          你已升級，新的主題世界已解鎖。
+        </p>
+        <button class="action-button primary" id="closeBattleButton" type="button">繼續冒險</button>
+      </div>
+    </div>
+
+    <div class="theme-transition hidden" id="themeTransition" aria-hidden="true">
+      <div class="transition-beam"></div>
+      <div class="transition-grid">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="transition-copy panel">
+        <p class="kicker" id="transitionKicker">Theme Shift</p>
+        <h2 id="transitionTitle">新的世界已開啟</h2>
+      </div>
+    </div>
+
+    <div class="lesson-modal hidden" id="lessonModal" role="dialog" aria-modal="true" aria-labelledby="lessonTitle">
+      <div class="lesson-sheet panel">
+        <button class="modal-close" id="closeLessonButton" type="button" aria-label="關閉課程">×</button>
+        <p class="kicker" id="lessonBadge">Lesson</p>
+        <h2 id="lessonTitle">課程標題</h2>
+        <p class="lesson-summary" id="lessonSummary"></p>
+        <section class="lesson-section">
+          <h3>老師這樣教</h3>
+          <p id="lessonTeach"></p>
+        </section>
+        <section class="lesson-section">
+          <h3>生活例子</h3>
+          <p id="lessonExample"></p>
+        </section>
+        <section class="lesson-section">
+          <h3>學習提醒</h3>
+          <ul id="lessonTips"></ul>
+        </section>
+      </div>
+    </div>
+
+    <header class="top-hud">
+      <div class="brand-block panel">
+        <p class="brand-mark">星盤勇者學院</p>
+        <span class="brand-sub">Astro RPG Academy</span>
+      </div>
+      <div class="hud-center panel">
+        <div class="level-line">
+          <span id="levelLabel">Lv.1 新手觀星者</span>
+          <span id="themeLabel">① 多巴胺色</span>
+        </div>
+        <div class="xp-track" aria-label="等級進度">
+          <span class="xp-fill" id="xpFill"></span>
+        </div>
+        <div class="progress-line">
+          <span id="knowledgeCount">0 / 690 知識</span>
+          <span id="planetMastery">已完成 0 / 10 行星</span>
+        </div>
+      </div>
+      <div class="hud-actions">
+        <button class="action-button secondary replay-button" id="soundToggleButton" type="button">音效開啟</button>
+        <button class="action-button secondary replay-button" id="replayIntroButton" type="button">重播開場</button>
+      </div>
     </header>
 
-    <main>
-      <section class="quick-panel" id="explorer">
-        <div>
-          <p class="eyebrow">Interactive Index</p>
-          <h2>搜尋一個火星關鍵字</h2>
-        </div>
-        <label class="search-box">
-          <span>搜尋</span>
-          <input id="searchInput" type="search" placeholder="例：第七宮、牡羊、月亮、四分相">
-        </label>
+    <main class="app-shell">
+      <section class="screen active" id="homeScreen">
+        <section class="hero-grid">
+          <article class="hero-panel panel">
+            <p class="kicker">New Brutalism × Pop Art × RPG</p>
+            <h2>把十顆行星，學成一場破關冒險</h2>
+            <p>
+              主畫面有十個行星區塊。點進去之後，你會在單一行星世界裡學習它落入十二宮、十二星座，
+              以及和其他九顆行星形成的合相、對分、四分、三分、六分相。每點開一張知識卡，
+              都會累積經驗值與主題進化。
+            </p>
+            <div class="hero-stats">
+              <div class="stat-tile">
+                <strong>10</strong>
+                <span>行星主線</span>
+              </div>
+              <div class="stat-tile">
+                <strong>690</strong>
+                <span>總知識卡</span>
+              </div>
+              <div class="stat-tile">
+                <strong>20</strong>
+                <span>勇者等級</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="quest-panel panel">
+            <p class="kicker">Quest Board</p>
+            <h3>目前任務</h3>
+            <ul class="quest-list" id="questList"></ul>
+            <div class="boss-board">
+              <span>最終目標</span>
+              <strong>20 級後打倒魔王，完成全知識破關動畫</strong>
+            </div>
+          </article>
+        </section>
+
+        <section class="world-track panel">
+          <div class="section-heading">
+            <p class="kicker">20 Level Themes</p>
+            <h3>升級會切換不同世界風格</h3>
+          </div>
+          <div class="theme-track" id="themeTrack"></div>
+        </section>
+
+        <section class="planet-select">
+          <div class="section-heading">
+            <p class="kicker">Planet Select</p>
+            <h3>主畫面十行星入口</h3>
+            <p>點選任一行星開始遊戲。學完後回到主畫面，再挑戰下一顆。</p>
+          </div>
+          <div class="planet-grid" id="planetGrid"></div>
+        </section>
       </section>
 
-      <section class="section-block" id="houses">
-        <div class="section-heading">
-          <p class="eyebrow">House Placement</p>
-          <h2>火星進入十二宮</h2>
-          <p>宮位像舞台，說明火星最常在哪個生活領域發力、急躁、競爭或保護自己。</p>
-        </div>
-        <div class="card-grid" id="houseGrid"></div>
-      </section>
+      <section class="screen hidden" id="planetScreen">
+        <article class="planet-stage panel">
+          <div class="planet-stage-head">
+            <button class="action-button secondary" id="backHomeButton" type="button">返回主畫面</button>
+            <div class="planet-stage-copy">
+              <p class="kicker" id="planetKicker">Planet Lesson</p>
+              <h2 id="planetTitle">太陽學院</h2>
+              <p id="planetDescription"></p>
+            </div>
+            <div class="planet-progress-card">
+              <span id="planetProgressText">0 / 69</span>
+              <small>此行星進度</small>
+            </div>
+          </div>
 
-      <section class="math-band" aria-labelledby="math-title">
-        <canvas id="mathCanvas" aria-hidden="true"></canvas>
-        <div class="math-copy">
-          <p class="eyebrow">Aspect Geometry</p>
-          <h2 id="math-title">角度會把能量變成公式</h2>
-          <p>相位不是好壞判決，而是兩種心理功能的幾何關係。合相放大，對分相拉扯，四分相製造壓力，三分相流動，六分相給出可練習的機會。</p>
-        </div>
-      </section>
+          <div class="tab-bar" id="tabBar">
+            <button class="tab-button active" data-view="houses" type="button">十二宮</button>
+            <button class="tab-button" data-view="signs" type="button">十二星座</button>
+            <button class="tab-button" data-view="aspects" type="button">全部相位</button>
+          </div>
 
-      <section class="section-block" id="signs">
-        <div class="section-heading">
-          <p class="eyebrow">Zodiac Style</p>
-          <h2>火星落在十二星座</h2>
-          <p>星座像語氣，說明火星如何出手、如何生氣、如何追求想要的人事物。</p>
-        </div>
-        <div class="card-grid" id="signGrid"></div>
-      </section>
+          <section class="data-stream panel">
+            <canvas id="streamCanvas" aria-hidden="true"></canvas>
+            <div class="stream-copy">
+              <p class="kicker">3D Data Flow</p>
+              <h3 id="streamTitle">星盤資料流光分析中</h3>
+              <p id="streamText">
+                點開任一知識卡時，系統會把它記錄為已掌握，並自動把你的學習進度轉化成經驗值。
+              </p>
+            </div>
+          </section>
 
-      <section class="section-block aspect-section" id="aspects">
-        <div class="section-heading">
-          <p class="eyebrow">Planetary Aspects</p>
-          <h2>火星與其它行星的五大相位</h2>
-          <p>選擇行星與相位，快速比較火星如何與太陽、月亮、水星、金星、木星、土星、天王星、海王星、冥王星互動。</p>
-        </div>
-        <div class="filters" aria-label="相位篩選">
-          <label>
-            行星
-            <select id="planetFilter"></select>
-          </label>
-          <label>
-            相位
-            <select id="aspectFilter"></select>
-          </label>
-        </div>
-        <div class="aspect-layout">
-          <aside class="planet-rail" id="planetRail" aria-label="行星列表"></aside>
-          <div class="aspect-grid" id="aspectGrid"></div>
-        </div>
+          <div class="aspect-toolbar hidden" id="aspectToolbar">
+            <label>
+              配對行星
+              <select id="aspectPlanetFilter"></select>
+            </label>
+            <label>
+              相位類型
+              <select id="aspectTypeFilter"></select>
+            </label>
+          </div>
+
+          <div class="lesson-grid" id="lessonGrid"></div>
+        </article>
       </section>
     </main>
-
-    <footer class="site-footer">
-      <p>占星詮釋請當作象徵語言與自我觀察工具，不是命運定論。</p>
-    </footer>
 
     <script src="app.js"></script>
   </body>
